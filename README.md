@@ -17,7 +17,7 @@
 
 **TermAddIn_MelcoMC** は、Excel 総合通信アドイン **TermAddIn** 上で動作する ** 三菱電機 MELSEC MC プロトコル（MELSEC Communication Protocol）専用エクステンション（機能ドメイン単一 DLL）** です。
 
-三菱電機製シーケンサ（MELSEC iQ-R / iQ-F / Q / L / FX シリーズ）の Ethernet 内蔵ポートまたは Ethernet ユニット（RJ71EN71, QJ71E71 等）と、TCP/IP 経由で **QnA 互換 3E フレーム（バイナリ形式）** を用いて高速に直接交信します。
+三菱電機製シーケンサ（MELSEC iQ-R / iQ-F / Q / L / FX シリーズ）の Ethernet 内蔵ポートまたは Ethernet ユニット（RJ71EN71, QJ71E71 等）と、TCP/IP（ **IPv4 / IPv6 デュアルスタック標準対応** ）経由で **QnA 互換 3E フレーム（バイナリ形式）** を用いて高速に直接交信します。
 
 VBA マクロを一切記述することなく、 **標準の `.xlsx`（マクロ無効ブック）形式のままで MELSEC 各種デバイス（D, W, R, ZR, M, X, Y 等）のビット・ワード単位の一括読出・一括書込、および任意サブコマンド送受信** を安全かつ高スループットに実行できます。
 
@@ -61,7 +61,7 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Mc_ReadWord`** | `Mc_ReadWord, "<Device>", <Points>, "<ResultKey>"` | ワードデバイス一括読出（コマンド 0401 サブ 0000） | [詳細説明](./Manual/MelcoMC/Mc_ReadWord.Md) |
+| **`Mc_ReadWord`** | `Mc_ReadWord, "<Device>", <Points>, "<ResultKey>", "[Format]"` | ワードデバイス一括読出（コマンド 0401 サブ 0000） | [詳細説明](./Manual/MelcoMC/Mc_ReadWord.Md) |
 | **`Mc_WriteWord`** | `Mc_WriteWord, "<Device>", "<Values>"` | ワードデバイス一括書込（コマンド 1401 サブ 0000） | [詳細説明](./Manual/MelcoMC/Mc_WriteWord.Md) |
 | **`Mc_ReadBit`** | `Mc_ReadBit, "<Device>", <Points>, "<ResultKey>"` | ビットデバイス一括読出（コマンド 0401 サブ 0001） | [詳細説明](./Manual/MelcoMC/Mc_ReadBit.Md) |
 | **`Mc_WriteBit`** | `Mc_WriteBit, "<Device>", "<BitValues>"` | ビットデバイス一括書込（コマンド 1401 サブ 0001、カンマ区切り） | [詳細説明](./Manual/MelcoMC/Mc_WriteBit.Md) |
@@ -71,7 +71,7 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
 | **`Mc_Send`** | `Mc_Send, "<HexPayload>"` | 3E ヘッダを自動付与して任意の要求ペイロードを送信 | [詳細説明](./Manual/MelcoMC/Mc_Send.Md) |
-| **`Mc_Receive`** | `Mc_Receive, "<ResultKey>", [TimeoutMs]` | MC プロトコル応答フレームを受信・終了コード検証 | [詳細説明](./Manual/MelcoMC/Mc_Receive.Md) |
+| **`Mc_Receive`** | `Mc_Receive, "<ResultKey>", "[Format]"` | MC プロトコル応答フレームを受信・終了コード検証（Format 既定 `"HEX"`） | [詳細説明](./Manual/MelcoMC/Mc_Receive.Md) |
 
 ---
 
@@ -151,6 +151,7 @@ QnA 互換 3E バイナリフレームを用いた MELSEC データレジスタ�
 ```csv
 ; 1. MELSEC MC プロトコル通信ソケットをオープン（TCP/IP, Port 5000）
 ,SEQUENCE, 010, Mc_Open, "192.168.1.10", 5000
+; ※ IPv6 接続時は "::1" / "[::1]" / "fe80::1%12" やポート併記 "[::1]:5000" にも対応
 ; 2. 3E バイナリ形式で D100 から 2 ワード一括読出を実行
 ,SEQUENCE, 020, Mc_ReadWord, "D100", 2, "PLC_D100"
 ; 3. 通信ソケットをクローズして終了
@@ -158,10 +159,12 @@ QnA 互換 3E バイナリフレームを用いた MELSEC データレジスタ�
 ,SEQUENCE, 040, Exit
 ```
 
-### 同梱サンプルマクロ・AI自動生成プロンプト集
-QnA 互換 3E フレームの全 9 コマンドに対応した動作確認用マクロスクリプト（CSV）および AI 自動生成プロンプトが **`Sample/MelcoMC/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\MelcoMC\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
+### 同梱サンプル資材（マクロ・Excel ブック・TermEmulator プロファイル・AI自動生成プロンプト）
+QnA 互換 3E フレームの全 9 コマンドに対応した動作確認用マクロスクリプト（CSV）、実行用 Excel ブック（`.xlsx`）、`TermEmulator` 仮想 PLC プロファイル（`.temu.xml`）、および AI 自動生成プロンプトが **`Sample/MelcoMC/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\MelcoMC\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
 
 * **[`Sample/MelcoMC/MelcoMC.csv`](./Sample/MelcoMC/MelcoMC.csv)**: MELSEC MC プロトコル（3E フレーム）汎用マクロスクリプトサンプル
+* **[`Sample/MelcoMC/MelcoMC.xlsx`](./Sample/MelcoMC/MelcoMC.xlsx)**: MELSEC MC プロトコル 実行用 Excel サンプルブック（`Sheet1`＋`使い方`）
+* **[`Sample/MelcoMC/MelcoMC.temu.xml`](./Sample/MelcoMC/MelcoMC.temu.xml)**: MELSEC MC プロトコル `TermEmulator` 仮想 PLC プロファイル
 * **[`Sample/MelcoMC/MelcoMC_prompt.md`](./Sample/MelcoMC/MelcoMC_prompt.md)**: MELSEC MC プロトコル用マクロスクリプト AI 自動生成プロンプト
 
 ---
@@ -180,7 +183,7 @@ QnA 互換 3E フレームの全 9 コマンドに対応した動作確認用マ
 | **週額サブスクリプション**<br>週単位で手軽に利用できるプランです。短期評価や単発テストにおすすめです。 | **¥1,000** / 週 | [👉 週額プランに申し込む](https://stripe-license-generator.y-nakai-5a3.workers.dev/?target=melcomc) |
 
 * ※ **ライセンスファイル名**: `TermAddIn_MelcoMC.License`
-* ※ **配置先**: `%USERPROFILE%\Desktop\Monaca\TermAddIn_MelcoMC.License`（設定ファイル `Setting.xml` と同階層）
+* ※ **推奨配置先**: `%USERPROFILE%\Desktop\Monaca\License\TermAddIn_MelcoMC.License`（デスクトップ上の `Monaca` フォルダ内の `License` フォルダへ配置。フォルダが無い場合は新規作成してください。従来の `%USERPROFILE%\Desktop\Monaca\` 直下でも互換認識されます）
 * ※ **ライセンス形態**: 1 ユーザー / 1 PC（ノードロック方式：`PC名` および `ログインユーザー名` に紐づけ）
 
 ---

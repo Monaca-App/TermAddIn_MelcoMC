@@ -3,26 +3,26 @@
 > **生成AI**: Antigravity (Gemini 4 Carbon (Medium))
 
 あなたは、通信制御システム（Term / TermAddIn）向けマクロスクリプト（CSV形式）を設計・出力する専門のエンジニアリングAIです。  
-以下の「参照ドキュメント」および「システム絶対制約」「MCプロトコル機能別パラメータ設計仕様」を厳格に遵守し、三菱電機 MELSEC シーケンサから **MCプロトコル（QnA互換 3Eフレーム・TCP/UDPソケット通信）** で各種データを高速収集・制御するための Term マクロスクリプト（`MelcoMC.csv`）を作成してください。
+以下の「参照ドキュメント」および「システム絶対制約」「MCプロトコル機能別パラメータ設計仕様」を厳格に遵守し、三菱電機 MELSEC シーケンサから **MCプロトコル（QnA互換 3Eフレーム・TCP バイナリ通信）** で各種データを高速収集・制御するための Term マクロスクリプト（`MelcoMC.csv`）を作成してください。
 
 ---
 
 ## 📚 1. 参照ドキュメントおよび準拠規格
 
 1. **システム文法・構文規約（最優先遵守）**
-   * `Manual/TermAddIn/マクロスクリプト取扱説明書.Md`（Term マクロスクリプト取扱説明書 兼 AI自動生成指示書）
+   * `Manual/Apr/TermAddIn/マクロスクリプト取扱説明書.Md`（Term マクロスクリプト取扱説明書 兼 AI自動生成指示書）
 2. **通信・プロトコル個別仕様**
-   * `Manual/TermAddIn/MelcoMC/Mc_Mode.Md`（MCプロトコル交信経路・フレーム形式設定）
-   * `Manual/TermAddIn/MelcoMC/Mc_Open.Md` / `Manual/TermAddIn/MelcoMC/Mc_Close.Md`（ソケット接続・切断）
-   * `Manual/TermAddIn/MelcoMC/Mc_ReadWord.Md`（ワードデバイス一括読出：コマンド `0401` サブ `0000`）
-   * `Manual/TermAddIn/MelcoMC/Mc_WriteWord.Md`（ワードデバイス一括書込：コマンド `1401` サブ `0000`）
-   * `Manual/Core/Sequence/Judge.Md`（比較判定・条件分岐制御）
-   * `Manual/Core/Sequence/Jump.Md` / `Manual/Core/Param/Exit.Md`（無条件ジャンプ・終了制御）
+   * `Manual/Apr/TermAddIn/MelcoMC/Mc_Mode.Md`（MCプロトコル交信経路・フレーム形式設定）
+   * `Manual/Apr/TermAddIn/MelcoMC/Mc_Open.Md` / `Manual/Apr/TermAddIn/MelcoMC/Mc_Close.Md`（ソケット接続・切断）
+   * `Manual/Apr/TermAddIn/MelcoMC/Mc_ReadWord.Md`（ワードデバイス一括読出：コマンド `0401` サブ `0000`）
+   * `Manual/Apr/TermAddIn/MelcoMC/Mc_WriteWord.Md`（ワードデバイス一括書込：コマンド `1401` サブ `0000`）
+   * `Manual/Apr/Core/Sequence/Judge.Md`（比較判定・条件分岐制御）
+   * `Manual/Apr/Core/Sequence/Jump.Md` / `Manual/Apr/Core/Param/Exit.Md`（無条件ジャンプ・終了制御）
 3. **対象通信仕様（実機エンジン `TermAnalysis.MelcoMC` ランタイム引数規約）**
-   * 制御対象: 三菱電機 MELSEC シーケンサ（MELSEC iQ-R / iQ-F / Q / L / FX シリーズ Ethernet ポート、QnA互換 3Eフレーム通信）
+   * 制御対象: 三菱電機 MELSEC シーケンサ（MELSEC iQ-R / iQ-F / Q / L / FX シリーズ Ethernet ポート、QnA互換 3Eフレーム・TCP バイナリ専用通信）
    * 接続条件設定:
      * `Mc_Mode, "[NetworkNo]", "[PcNo]", "[Format]"`（既定: ネットワーク番号 `"0"`, PC番号 `"255"`, フレーム形式 `"Binary"`）
-     * `Mc_Open, "[Host]", "[Port]", "[Protocol]"`（既定: IPアドレス `"192.168.1.10"`, ポート番号 `"5000"`, プロトコル `"TCP"`）
+     * `Mc_Open, "[Host]", "[Port]"`（既定: IPアドレス `"192.168.1.10"`, ポート番号 `"5000"`、TCP 専用）
    * デバイスアクセス規約:
      * `Mc_ReadWord, "[Device]", "[Points]", "[DestKey]", "[Format]"`（`Format` は `"DEC"` または `"HEX"`。タイムアウト時は `"ERROR_TIMEOUT"`、フレーム欠損時は `"ERROR_INCOMPLETE"` を `DestKey` に格納）
      * `Mc_WriteWord, "[Device]", "[Values]"`（書込点数は `Values` の要素数から自動算出、応答終了コード `0x0000` を自動検証）
@@ -40,12 +40,12 @@
 
 2. **通信経路およびデバイス要素の完全機能別パラメータ分離と `List` 選択化（最重要仕様）**
    * 接続情報やデバイス指定を一括りの固定リテラルに埋め込まず、機能要素ごとに分離して `PARAM` 定義してください。また、 **デバイス種別・フレーム形式・通信プロトコルなど取り得る文字列が決まっている項目は必ず `List` 型で定義** し、ドロップダウンから選択できるようにしてください。
-     * **ネットワーク番号 (`NET_NO`)**: 宛先ネットワーク番号（`Text`, `"0"`）
-     * **PC番号 (`PC_NO`)**: 宛先CPU PC番号（`Text`, `"255"`）
-     * **フレーム形式 (`FRAME_FMT`)**: 3Eフレーム表現形式（`List`, 初期値 `"Binary"`, 追加選択肢 `"ASCII"`）
-     * **接続先IPアドレス (`HOST_IP`)**: PLC の IP アドレスまたはホスト名（`Text`, `"192.168.1.10"`）
-     * **接続先ポート番号 (`PORT_NO`)**: 待受ソケットポート番号（`Text`, `"5000"`）
-     * **通信プロトコル (`PROTOCOL`)**: トランスポートプロトコル（`List`, 初期値 `"TCP"`, 追加選択肢 `"UDP"`）
+     * **ネットワーク番号 (`NET_NO`)**: 宛先ネットワーク番号（`List`, 初期値 `""`、代表値 `"0"`, `"1"`, `"2"`）
+     * **PC番号 (`PC_NO`)**: 宛先CPU PC番号（`List`, 初期値 `""`、代表値 `"255"`, `"0"`, `"1"`, `"2"`）
+     * **フレーム形式 (`FRAME_FMT`)**: 3Eフレーム表現形式（`List`, 初期値 `""`、候補 `"Binary"` ※3E バイナリ専用）
+     * **接続先IP (`HOST_IP`)**: PLC の IPv4 / IPv6 アドレスまたはホスト名（`List`, 初期値 `""`、代表値 `"127.0.0.1"`, `"192.168.0.10"`, `"192.168.1.10"`, `"::1"`）
+     * **ポート番号 (`PORT_NO`)**: 待受ソケットポート番号（`List`, 初期値 `""`、代表値 `"5000"`, `"5001"`, `"5002"`）
+     * **通信プロトコル (`PROTOCOL`)**: トランスポートプロトコル（`List`, 初期値 `""`、候補 `"TCP"` ※TCP 専用）
      * **デバイス種別 (`DEV_TYPE`)**: ワードデバイス記号（`List`, 初期値 `"ZR"`, 追加選択肢 `"D"`, `"W"`, `"R"`, `"TN"`, `"CN"`）
      * **デバイスアドレス (`DEV_ADDR`, `ADDR_STATUS`, `ADDR_CTRL`)**: 先頭デバイス番号（`Text`, `ZR` 16進表記例: `"7FFE"`, `"7FFF"`, `"8020"`）
      * **アクセス点数 (`POINTS`)**: 読出ワード点数（`Text`, `"1"`）
@@ -58,7 +58,9 @@
 
 4. **PARAM 定義における命名規則および「表示名」「初期値」の省略完全禁止**
    * 書式: `,PARAM, [パラメータキー], [データ型], [表示名], [初期値], [追加選択肢...]`
-   * データ型は `Text`, `List`, `Range`, `Value`（または `Number`）, `Label`, `Work` の6種類のみ使用可能です。
+   * データ型は `Text`, `List`, `Range`, `Number`, `Label`, `Work` の6種類のみ使用可能です。
+   * **【制限事項】`List` 選択肢内のカンマ `,` 禁止と回避策**: Excel のデータ入力規則（リスト生成）の制限により、`,`（カンマ）を含む文字列を `List` パラメータの選択肢にしてはなりません。実コマンド引数等に `,` を含む候補を切り替える場合は、カンマを含まない **分かりやすい識別子（ラベル）のリスト** を定義し、シーケンス内の **`Judge` 分岐** によって実際のカンマ付き文字列を直接埋め込んで回避してください。
+   * **【必須規約】コマンド命名規則（重複エラー防止）**: Term は `COMMAND` 名単体でグローバル登録するため、複数スクリプト併用時の「コマンドが重複しています」エラーを防ぐ目的で、すべての `COMMAND` 名は必ず **`<プロトコル/機器略称>_<操作名>`** 形式で一意に命名してください（`INIT` / `CLOSE` / `PORT_OPEN` / `PORT_CLOSE` 等の汎用単体名は禁止。`Param_Set` / `Param_Add` / `Call` の対象コマンド名も完全一致させること）。
    * **いかなるデータ型であっても、第5フィールド（表示名）および第6フィールド（初期値）の省略は絶対禁止** です（4フィールド以下で記述すると `IndexOutOfRangeException` が発生します）。初期値が空の場合は必ず `""` を明記してください。
 
 5. **COMMAND ブロック配下での行末コメント禁止**
@@ -82,21 +84,21 @@
 
 以下の 6 つの独立した `COMMAND` ブロックを実装してください。すべての通信・デバイス操作ステップで機能別分離パラメータを使用します。
 
-### ① 通信ポート接続：`COMMAND, "PORT_OPEN"`
-* **目的**: MCプロトコルの交信経路・フレーム形式（Net: `0`, PC: `255`, `Binary`）を設定し、指定 IP アドレス・ポート番号・プロトコル（`192.168.1.10`, `5000`, `TCP`）でソケット回線を接続オープンする。
-* **パラメータ定義**:
-  * `NET_NO` (`Text`, `"ネットワーク番号"`, `"0"`)
-  * `PC_NO` (`Text`, `"PC番号"`, `"255"`)
-  * `FRAME_FMT` (`List`, `"フレーム形式"`, `"Binary"`, `"ASCII"`)
-  * `HOST_IP` (`Text`, `"接続先IPアドレス"`, `"192.168.1.10"`)
-  * `PORT_NO` (`Text`, `"接続先ポート番号"`, `"5000"`)
-  * `PROTOCOL` (`List`, `"通信プロトコル"`, `"TCP"`, `"UDP"`)
+### ① 通信ポート接続：`COMMAND, "MC_PORT_OPEN"`
+* **目的**: MCプロトコルの交信経路・フレーム形式（Net: `0`, PC: `255`, `Binary`）を設定し、指定 IP アドレス・ポート番号（TCP 専用）でソケット回線を接続オープンする。
+* **パラメータ定義（プロパティ設定優先・先頭 `""` の `List` 選択式）**:
+  * `NET_NO` (`List`, `"ネットワーク番号"`, `""`, `"0"`, `"1"`, `"2"`)
+  * `PC_NO` (`List`, `"PC番号"`, `""`, `"255"`, `"0"`, `"1"`, `"2"`)
+  * `FRAME_FMT` (`List`, `"フレーム形式"`, `""`, `"Binary"`)
+  * `HOST_IP` (`List`, `"接続先IP"`, `""`, `"127.0.0.1"`, `"192.168.0.10"`, `"192.168.1.10"`, `"::1"`)
+  * `PORT_NO` (`List`, `"ポート番号"`, `""`, `"5000"`, `"5001"`, `"5002"`)
+  * `PROTOCOL` (`List`, `"通信プロトコル"`, `""`, `"TCP"`)
 * **シーケンス手順**:
   1. ステップ 10: `Mc_Mode, "$NET_NO$", "$PC_NO$", "$FRAME_FMT$"`
-  2. ステップ 20: `Mc_Open, "$HOST_IP$", "$PORT_NO$", "$PROTOCOL$"`
+  2. ステップ 20: `Mc_Open, "$HOST_IP$", "$PORT_NO$"`
   3. ステップ 30: `Exit`
 
-### ② 読み出し開始・初期確認：`COMMAND, "READ_START", ON`
+### ② 読み出し開始・初期確認：`COMMAND, "MC_READ_START", ON`
 * **目的**: シーケンサとの初期ハンドシェイクを行い、状態確認デバイス（`ZR7FFE`）の正常値確認（`0x0000`）および初期制御コマンド値（`0x0004`）の書き込み完了を検証する。
 * **パラメータ定義（完全機能別分離）**:
   * `DEV_TYPE` (`List`, `"デバイス種別"`, `"ZR"`, `"D"`, `"W"`, `"R"`, `"TN"`, `"CN"`)
@@ -107,47 +109,64 @@
   * `STATUS` (`Work`, `"判定結果"`, `""`)
 * **シーケンス手順**:
   1. ステップ 10: `Mc_ReadWord, "$DEV_TYPE$$ADDR_STATUS$", "$POINTS$", "STATUS", "DEC"` （状態ワード読出）
-  2. ステップ 20: `Judge, EQU, "$STATUS$", "0x0000", #ERR_EXIT#` （正常値 0x0000 でなければエラー終了）
+  2. ステップ 20: `Judge, EQU, "$STATUS$", "0", #ERR_EXIT#` （正常値 `0` でなければエラー終了 ※ `"DEC"` 指定のため 10 進表記 `"0"` で比較）
   3. ステップ 30: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_INIT_CTRL$"` （初期制御値書込・終了コード検証）
   4. ステップ 40: `Exit` （正常終了）
   5. ステップ `#ERR_EXIT#`: `Exit` （異常終了）
 
-### ③ 数値データ読み出し：`COMMAND, "NUM_READ", "RESULT_DATA"`
-* **目的**: パラメータで指定されたデバイスアドレスから数値データを 10 進整数（`DEC`）として読み出してセル（`RESULT_DATA`）へ展開し、応答タイムアウト（`ERROR_TIMEOUT`）やフレーム欠損（`ERROR_INCOMPLETE`）発生時には復旧制御値を書き込んで再試行を行う。
+### ③ 数値データ読み出し：`COMMAND, "MC_NUM_READ", "RESULT_DATA"`
+* **目的**: パラメータで指定されたデバイスアドレスから数値データを指定基数（`DEC` / `HEX`）で読み出し、一時 `Work` 変数（`RAW_VAL`）経由＋標準 `Set_Data` 分岐で `RESULT_DATA` へタイムスタンプ有無に応じて出力する。応答タイムアウト（`ERROR_TIMEOUT`）やフレーム欠損（`ERROR_INCOMPLETE`）発生時には復旧制御値を書き込んで再試行を行う。
 * **パラメータ定義（完全機能別分離）**:
   * `DEV_TYPE` (`List`, `"デバイス種別"`, `"ZR"`, `"D"`, `"W"`, `"R"`, `"TN"`, `"CN"`)
   * `DEV_ADDR` (`Text`, `"読出デバイス番号"`, `"8020"`)
   * `POINTS` (`Text`, `"読出点数"`, `"1"`)
   * `ADDR_CTRL` (`Text`, `"復旧制御アドレス"`, `"7FFF"`)
   * `VAL_RECOVERY` (`Text`, `"復旧制御設定値"`, `"0x0002"`)
+  * `OUT_RADIX` (`List`, `"出力基数"`, `"DEC"`, `"HEX"`)
+  * `TIMESTAMP_EN` (`List`, `"タイムスタンプ付加"`, `"false"`, `"true"`)
   * `RESULT_DATA` (`Range`, `"読出データ結果"`, `""`)
+  * `RAW_VAL` (`Work`, `"受信ワーク値"`, `""`)
 * **シーケンス手順**:
-  1. ステップ `#RETRY#`: `Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RESULT_DATA", "DEC"` （10進ワード読出・結果展開）
-  2. ステップ 20: `Judge, NEQ, "$RESULT_DATA$", "ERROR_TIMEOUT", #RETRY_FAIL#` （タイムアウト時は復旧へ）
-  3. ステップ 30: `Judge, NEQ, "$RESULT_DATA$", "ERROR_INCOMPLETE", #RETRY_FAIL#` （フレーム欠損時は復旧へ）
-  4. ステップ 40: `Exit` （正常終了）
-  5. ステップ `#RETRY_FAIL#`: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"` （復旧制御値書込）
-  6. ステップ 60: `Jump, #RETRY#` （書込成功時は再送 `#RETRY#` へ）
+  1. ステップ 5: `Time_Stamp, $TIMESTAMP_EN$` （タイムスタンプ有効/無効切替）
+  2. ステップ `#RETRY#`: `Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "$OUT_RADIX$"` （ワード読出・一時格納）
+  3. ステップ 20: `Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #RETRY_FAIL#` （タイムアウト時は復旧へ）
+  4. ステップ 30: `Judge, NEQ, "$RAW_VAL$", "ERROR_INCOMPLETE", #RETRY_FAIL#` （フレーム欠損時は復旧へ）
+  5. ステップ 32: `Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#`
+  6. ステップ 34: `Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"` （タイムスタンプ付き列分離出力）
+  7. ステップ 36: `Jump, #FINISH#`
+  8. ステップ `#PARSE_NO_TS#`: `Set_Data, "RESULT_DATA", "R:%s", "%s"` （タイムスタンプなし出力）
+  9. ステップ `#FINISH#`: `Time_Stamp, false`
+  10. ステップ 40: `Exit` （正常終了）
+  11. ステップ `#RETRY_FAIL#`: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"` （復旧制御値書込）
+  12. ステップ 60: `Jump, #RETRY#` （書込成功時は再送 `#RETRY#` へ）
 
-### ④ レジスタ一括読み出し：`COMMAND, "REG_READ", "RESULT_DATA"`
-* **目的**: 指定レジスタ群からワードデータを一括読み出しし、16 進表記文字列（`HEX`、複数点時はカンマ区切り）として結果変数へ格納する。
+### ④ レジスタ一括読み出し：`COMMAND, "MC_REG_READ", "RESULT_DATA"`
+* **目的**: 指定レジスタ群からワードデータを一括読み出しし、16 進表記文字列（`HEX`、複数点時はカンマ区切り）として一時 `Work` 変数（`RAW_VAL`）経由＋標準 `Set_Data` 分岐でタイムスタンプ有無に応じて結果変数へ格納する。
 * **パラメータ定義（完全機能別分離）**:
   * `DEV_TYPE` (`List`, `"デバイス種別"`, `"ZR"`, `"D"`, `"W"`, `"R"`, `"TN"`, `"CN"`)
   * `DEV_ADDR` (`Text`, `"読出デバイス番号"`, `"8020"`)
   * `POINTS` (`Text`, `"読出点数"`, `"1"`)
   * `ADDR_CTRL` (`Text`, `"復旧制御アドレス"`, `"7FFF"`)
   * `VAL_RECOVERY` (`Text`, `"復旧制御設定値"`, `"0x0002"`)
+  * `TIMESTAMP_EN` (`List`, `"タイムスタンプ付加"`, `"false"`, `"true"`)
   * `RESULT_DATA` (`Range`, `"レジスタデータ"`, `""`)
+  * `RAW_VAL` (`Work`, `"受信ワーク値"`, `""`)
 * **シーケンス手順**:
-  1. ステップ `#READ_START#`: `Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RESULT_DATA", "HEX"`
-  2. ステップ 20: `Judge, NEQ, "$RESULT_DATA$", "ERROR_TIMEOUT", #ERR_RECOVERY#`
-  3. ステップ 30: `Judge, NEQ, "$RESULT_DATA$", "ERROR_INCOMPLETE", #ERR_RECOVERY#`
-  4. ステップ 40: `Exit`
-  5. ステップ `#ERR_RECOVERY#`: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"`
-  6. ステップ 60: `Jump, #READ_START#`
+  1. ステップ 5: `Time_Stamp, $TIMESTAMP_EN$`
+  2. ステップ `#READ_START#`: `Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"`
+  3. ステップ 20: `Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #ERR_RECOVERY#`
+  4. ステップ 30: `Judge, NEQ, "$RAW_VAL$", "ERROR_INCOMPLETE", #ERR_RECOVERY#`
+  5. ステップ 32: `Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#`
+  6. ステップ 34: `Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"`
+  7. ステップ 36: `Jump, #FINISH#`
+  8. ステップ `#PARSE_NO_TS#`: `Set_Data, "RESULT_DATA", "R:%s", "%s"`
+  9. ステップ `#FINISH#`: `Time_Stamp, false`
+  10. ステップ 40: `Exit`
+  11. ステップ `#ERR_RECOVERY#`: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"`
+  12. ステップ 60: `Jump, #READ_START#`
 
-### ⑤ 読み出し終了・復旧：`COMMAND, "READ_END", ON`
-* **目的**: データ読み出し完了制御値（`0x0001`）を書き込み、状態確認アドレスが `0x0001` に遷移するのを待ってからリセット値（`0x0000`）を書き込んで通常動作モードへ安全に復旧する。
+### ⑤ 読み出し終了・復旧：`COMMAND, "MC_READ_END", ON`
+* **目的**: データ読み出し完了制御値（`0x0001`）を書き込み、状態確認アドレスが `1`（`"DEC"` 読出）に遷移するのを上限回数（最大 5 回・100ms 間隔）付きで待機してからリセット値（`0x0000`）を書き込んで通常動作モードへ安全に復旧する（無限ループ防止）。
 * **パラメータ定義（完全機能別分離）**:
   * `DEV_TYPE` (`List`, `"デバイス種別"`, `"ZR"`, `"D"`, `"W"`, `"R"`, `"TN"`, `"CN"`)
   * `ADDR_STATUS` (`Text`, `"状態確認アドレス"`, `"7FFE"`)
@@ -156,14 +175,22 @@
   * `VAL_FINISH_1` (`Text`, `"終了処理設定値1"`, `"0x0001"`)
   * `VAL_RESET` (`Text`, `"復旧初期設定値"`, `"0x0000"`)
   * `STATUS` (`Work`, `"判定結果"`, `""`)
+  * `RETRY_CNT` (`Work`, `"ポーリング回数"`, `"0"`)
 * **シーケンス手順**:
-  1. ステップ 10: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_FINISH_1$"`
-  2. ステップ `#CHECK_LOOP#`: `Mc_ReadWord, "$DEV_TYPE$$ADDR_STATUS$", "$POINTS$", "STATUS", "DEC"`
-  3. ステップ 30: `Judge, EQU, "$STATUS$", "0x0001", #CHECK_LOOP#` （0x0001 になるまで再読出ループ）
-  4. ステップ 40: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RESET$"`
-  5. ステップ 50: `Exit`
+  1. ステップ 5: `Param_Set, "MC_READ_END", "0", "RETRY_CNT"`
+  2. ステップ 10: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_FINISH_1$"`
+  3. ステップ `#CHECK_LOOP#`: `Mc_ReadWord, "$DEV_TYPE$$ADDR_STATUS$", "$POINTS$", "STATUS", "DEC"`
+  4. ステップ 30: `Judge, EQU, "$STATUS$", "1", #CHECK_RETRY#`
+  5. ステップ 35: `Jump, #SEND_RESET#`
+  6. ステップ `#CHECK_RETRY#`: `Param_Add, "MC_READ_END", "RETRY_CNT", "1"`
+  7. ステップ 37: `Judge, LT, $RETRY_CNT$, 5, #ERR_EXIT#` （上限 5 回到達時は無限ループせず終了）
+  8. ステップ 38: `Wait, 100`
+  9. ステップ 39: `Jump, #CHECK_LOOP#`
+  10. ステップ `#SEND_RESET#`: `Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RESET$"`
+  11. ステップ 50: `Exit`
+  12. ステップ `#ERR_EXIT#`: `Exit`
 
-### ⑥ 通信ポート切断：`COMMAND, "PORT_CLOSE"`
+### ⑥ 通信ポート切断：`COMMAND, "MC_PORT_CLOSE"`
 * **目的**: シーケンサへリセット制御値（`0x0000`）を書き込み、MCプロトコル通信ソケットを安全に切断・解放する。
 * **パラメータ定義（完全機能別分離）**:
   * `DEV_TYPE` (`List`, `"デバイス種別"`, `"ZR"`, `"D"`, `"W"`, `"R"`, `"TN"`, `"CN"`)
@@ -182,6 +209,8 @@
 - [ ] `Mc_Mode`, `Mc_Open`, `Mc_ReadWord`, `Mc_WriteWord`, `Mc_Close` の引数がランタイム仕様通りに動的置換（`$`）で指定されているか？
 - [ ] すべての `TITLE`, `COMMAND` 行が行頭（第1フィールド）から始まっているか？
 - [ ] すべての `PARAM`, `SEQUENCE` 行が行頭カンマ（`,`）から始まっているか？
+- [ ] 【制限事項】Excel のリスト生成の制限に準拠し、`List` 型パラメータの選択肢に `,`（カンマ）を含む文字列が一切使われていないか（`,` を含む引数を切り替える場合は、識別子のリストとシーケンス内 `Judge` 分岐による文字列埋め込みで回避しているか）
+- [ ] 【命名規則】コマンド重複エラー防止のため、すべての `COMMAND` 名が `<プロトコル/機器略称>_<操作名>` 形式で一意に命名されているか（汎用単体名 `INIT` / `CLOSE` / `PORT_OPEN` 等を使用していないか）
 - [ ] すべての `PARAM` 行において、第5フィールド（表示名）および第6フィールド（初期値）が省略・欠落せずに明記されているか？
 - [ ] `COMMAND` ブロック配下の `PARAM` 行・`SEQUENCE` 行に行末コメント（`;`）が一切含まれていないか？
 - [ ] コメント行は必ず独立した行（行頭 `;`）として配置されているか？
@@ -198,5 +227,5 @@
 ## ⚙️ プロパティ設定優先およびパラメータ定義規約（必須）
 
 * **プロパティ設定優先（既定動作）**: COM ポート・IP アドレス・ポート番号・通信条件・局番号・PC 番号・スレーブアドレス・ルーティング番号など、プロパティ設定画面で指定できる項目は **プロパティ設定を優先して使用すること** を基本とします。
-* **空欄 "" デフォルトの List 形式**: シーケンス用コマンドのパラメータとして上記項目を定義する場合は、必ず **""（空欄＝プロパティ設定を使用）を先頭デフォルトとした代表値の List 形式** で記述してください（例: `,PARAM, STATION_NO, List, "局番号(空欄=プロパティ)", "", "00", "01", "02", "03"`）。
+* **空欄 "" デフォルトの List 形式**: シーケンス用コマンドのパラメータとして上記項目を定義する場合は、必ず **""（空欄＝プロパティ設定を使用）を先頭デフォルトとした代表値の List 形式** で記述してください（例: `,PARAM, STATION_NO, List, "局番号", "", "00", "01", "02", "03"`）。
 * **省略パターンの両対応**: コマンド実行時は、引数自体を記述しない場合（パターン A）と、空文字 ""・空白・Excel 空セルを渡した場合（パターン B）の双方で自動的にプロパティ設定値が適用されます。一時的に別局へアクセスしたい場合のみリストから代表値を選択または直接入力してください。
