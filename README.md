@@ -45,6 +45,17 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 
 ---
 
+## 🖥️ GUI 画面の構成と操作方法
+
+TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections.Hashtable.Mode)** を選択し、 **[通信ポート(C)] ➔ [プロパティ(P)]** を開くと、本エクステンション専用の **「MELSEC MC」タブ** が表示されます。
+
+![TermAddIn_MelcoMC 通信設定画面](./Manual/MelcoMC/images/term_properties_melcomc.svg)
+
+* **QnA 互換 3E フレーム接続設定**: PLC の IP アドレス（IPv4 / IPv6 対応）・TCP / UDP ポート番号、通信コード（バイナリ / ASCII）、ネットワーク番号・PC 番号・要求先ユニット I/O 番号を設定します。
+* **監視タイマ・タイムアウト**: CPU 監視タイマやソケットタイムアウトを設定し、`[OK]` で保存します。
+* **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[MelcoMC アドイン取扱説明書](./Manual/MelcoMC/MelcoMC取扱説明書.Md)** を参照してください。
+
+---
 ## 🔌 提供コマンド一覧（全 9 コマンド）
 
 各コマンドの詳細な構文・パラメータ仕様・記述例は、以下の個別リファレンスをご参照ください。
