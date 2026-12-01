@@ -49,11 +49,11 @@ VBA マクロを一切記述することなく、 **標準の `.xlsx`（マク�
 
 TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections.Hashtable.Mode)** を選択し、 **[通信ポート(C)] ➔ [プロパティ(P)]** を開くと、本エクステンション専用の **「MELSEC MC」タブ** が表示されます。
 
-![TermAddIn_MelcoMC 通信設定画面](https://github.com/Monaca-App/TermAddIn/raw/main/Manual/MelcoMC/images/term_properties_melcomc.svg)
+![TermAddIn_MelcoMC 通信設定画面](./Manual/MelcoMC/images/term_properties_melcomc.svg)
 
 * **QnA 互換 3E フレーム接続設定**: PLC の IP アドレス（IPv4 / IPv6 対応）・TCP / UDP ポート番号、通信コード（バイナリ / ASCII）、ネットワーク番号・PC 番号・要求先ユニット I/O 番号を設定します。
 * **監視タイマ・タイムアウト**: CPU 監視タイマやソケットタイムアウトを設定し、`[OK]` で保存します。
-* **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[MelcoMC アドイン取扱説明書](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/MelcoMC取扱説明書.Md)** を参照してください。
+* **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[MelcoMC アドイン取扱説明書](./Manual/MelcoMC/MelcoMC取扱説明書.Md)** を参照してください。
 
 ---
 ## 🔌 提供コマンド一覧（全 9 コマンド）
@@ -64,25 +64,25 @@ TermAddIn メイン画面の **[通信モード(M)]** で **$(System.Collections
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Mc_Open`** | `Mc_Open, "[Host]", "[Port]"` | MC プロトコル通信 TCP ソケットを開設 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_Open.Md) |
-| **`Mc_Close`** | `Mc_Close` | 通信ソケットを安全に切断・リソース解放 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_Close.Md) |
-| **`Mc_Mode`** | `Mc_Mode, "<Option1>", "[Option2]", ...` | アクセス経路（局番・ネットワーク番号等）やタイムアウト設定 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_Mode.Md) |
+| **`Mc_Open`** | `Mc_Open, "[Host]", "[Port]"` | MC プロトコル通信 TCP ソケットを開設 | [詳細説明](./Manual/MelcoMC/Mc_Open.Md) |
+| **`Mc_Close`** | `Mc_Close` | 通信ソケットを安全に切断・リソース解放 | [詳細説明](./Manual/MelcoMC/Mc_Close.Md) |
+| **`Mc_Mode`** | `Mc_Mode, "<Option1>", "[Option2]", ...` | アクセス経路（局番・ネットワーク番号等）やタイムアウト設定 | [詳細説明](./Manual/MelcoMC/Mc_Mode.Md) |
 
 ### デバイスアクセス・高水準コマンド（4 コマンド）
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Mc_ReadWord`** | `Mc_ReadWord, "<Device>", <Points>, "<ResultKey>", "[Format]"` | ワードデバイス一括読出（コマンド 0401 サブ 0000） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_ReadWord.Md) |
-| **`Mc_WriteWord`** | `Mc_WriteWord, "<Device>", "<Values>"` | ワードデバイス一括書込（コマンド 1401 サブ 0000） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_WriteWord.Md) |
-| **`Mc_ReadBit`** | `Mc_ReadBit, "<Device>", <Points>, "<ResultKey>"` | ビットデバイス一括読出（コマンド 0401 サブ 0001） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_ReadBit.Md) |
-| **`Mc_WriteBit`** | `Mc_WriteBit, "<Device>", "<BitValues>"` | ビットデバイス一括書込（コマンド 1401 サブ 0001、カンマ区切り） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_WriteBit.Md) |
+| **`Mc_ReadWord`** | `Mc_ReadWord, "<Device>", <Points>, "<ResultKey>", "[Format]"` | ワードデバイス一括読出（コマンド 0401 サブ 0000） | [詳細説明](./Manual/MelcoMC/Mc_ReadWord.Md) |
+| **`Mc_WriteWord`** | `Mc_WriteWord, "<Device>", "<Values>"` | ワードデバイス一括書込（コマンド 1401 サブ 0000） | [詳細説明](./Manual/MelcoMC/Mc_WriteWord.Md) |
+| **`Mc_ReadBit`** | `Mc_ReadBit, "<Device>", <Points>, "<ResultKey>"` | ビットデバイス一括読出（コマンド 0401 サブ 0001） | [詳細説明](./Manual/MelcoMC/Mc_ReadBit.Md) |
+| **`Mc_WriteBit`** | `Mc_WriteBit, "<Device>", "<BitValues>"` | ビットデバイス一括書込（コマンド 1401 サブ 0001、カンマ区切り） | [詳細説明](./Manual/MelcoMC/Mc_WriteBit.Md) |
 
 ### 汎用 MC フレーム送受信コマンド（2 コマンド）
 
 | コマンド名 | 構文概要 | 主な役割・用途 | 詳細マニュアル |
 | :--- | :--- | :--- | :---: |
-| **`Mc_Send`** | `Mc_Send, "<HexPayload>"` | 3E ヘッダを自動付与して任意の要求ペイロードを送信 | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_Send.Md) |
-| **`Mc_Receive`** | `Mc_Receive, "<ResultKey>", "[Format]"` | MC プロトコル応答フレームを受信・終了コード検証（Format 既定 `"HEX"`） | [詳細説明](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/MelcoMC/Mc_Receive.Md) |
+| **`Mc_Send`** | `Mc_Send, "<HexPayload>"` | 3E ヘッダを自動付与して任意の要求ペイロードを送信 | [詳細説明](./Manual/MelcoMC/Mc_Send.Md) |
+| **`Mc_Receive`** | `Mc_Receive, "<ResultKey>", "[Format]"` | MC プロトコル応答フレームを受信・終了コード検証（Format 既定 `"HEX"`） | [詳細説明](./Manual/MelcoMC/Mc_Receive.Md) |
 
 ---
 
