@@ -1,7 +1,7 @@
 ﻿# MelcoMC（三菱電機 MELSEC MC プロトコル 3E）アドイン取扱説明書
 
-👉 [← TermAddIn_MelcoMC 製品トップに戻る](../README.md)  
-👉 [← プロパティ設定画面取扱説明書（共通）](../プロパティ設定画面取扱説明書.Md) ／ [← TermEmulator 操作説明書（共通）](https://github.com/Monaca-App/TermEmulator/blob/main/Manual/TermEmulator操作説明書.Md) ／ [← マクロスクリプト取扱説明書（共通）](../マクロスクリプト取扱説明書.Md)
+👉 [← TermAddIn_MelcoMC 製品トップに戻る](../../README.md)  
+👉 [← プロパティ設定画面取扱説明書（共通）](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/プロパティ設定画面取扱説明書.Md) ／ [← TermEmulator 操作説明書（共通）](https://github.com/Monaca-App/TermEmulator/blob/main/Manual/TermEmulator操作説明書.Md) ／ [← マクロスクリプト取扱説明書（共通）](https://github.com/Monaca-App/TermAddIn/blob/main/Manual/マクロスクリプト取扱説明書.Md)
 
 ---
 
@@ -43,7 +43,7 @@
 ### 「MC プロトコル 3E（バイナリ）」とは何か
 * 三菱電機 PLC が標準で備えている LAN 通信の約束事が **「MC プロトコル」** です。
 * その中でも現行機種で標準的に使われ、最も高速でデータ量が少ない形式が **「QnA 互換 3E フレーム（バイナリ形式・TCP 接続）」** です。本アドインはこの標準形式に特化しています。
-* ※ シリアルケーブル（RS-232C）で繋ぐ旧型・計算機リンクユニットの場合は **[Melco（計算機リンク）](../Melco/Melco取扱説明書.Md)** を使用してください。
+* ※ シリアルケーブル（RS-232C）で繋ぐ旧型・計算機リンクユニットの場合は **[Melco（計算機リンク）](https://github.com/Monaca-App/TermAddIn_Melco/blob/main/Manual/Melco/Melco取扱説明書.Md)** を使用してください。
 
 ### 設定の妥当性を判断するためのチェックポイント
 PLC 側の設計ソフト（GX Works2 / GX Works3 の「イーサネットポート設定」➔「オープン設定」）を見て、以下の 4 点を確認すれば正しく接続できます。
