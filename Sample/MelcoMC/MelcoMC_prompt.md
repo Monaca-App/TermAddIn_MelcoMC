@@ -12,10 +12,10 @@
 1. **システム文法・構文規約（最優先遵守）**
    * `Manual/Apr/TermAddIn/マクロスクリプト取扱説明書.Md`（Term マクロスクリプト取扱説明書 兼 AI自動生成指示書）
 2. **通信・プロトコル個別仕様**
-   * `Manual/Apr/TermAddIn/MelcoMC/Mc_Mode.Md`（MCプロトコル交信経路・フレーム形式設定）
-   * `Manual/Apr/TermAddIn/MelcoMC/Mc_Open.Md` / `Manual/Apr/TermAddIn/MelcoMC/Mc_Close.Md`（ソケット接続・切断）
-   * `Manual/Apr/TermAddIn/MelcoMC/Mc_ReadWord.Md`（ワードデバイス一括読出：コマンド `0401` サブ `0000`）
-   * `Manual/Apr/TermAddIn/MelcoMC/Mc_WriteWord.Md`（ワードデバイス一括書込：コマンド `1401` サブ `0000`）
+   * `Manual/Apr/TermAddIn/PLC/MelcoMC/Mc_Mode.Md`（MCプロトコル交信経路・フレーム形式設定）
+   * `Manual/Apr/TermAddIn/PLC/MelcoMC/Mc_Open.Md` / `Manual/Apr/TermAddIn/PLC/MelcoMC/Mc_Close.Md`（ソケット接続・切断）
+   * `Manual/Apr/TermAddIn/PLC/MelcoMC/Mc_ReadWord.Md`（ワードデバイス一括読出：コマンド `0401` サブ `0000`）
+   * `Manual/Apr/TermAddIn/PLC/MelcoMC/Mc_WriteWord.Md`（ワードデバイス一括書込：コマンド `1401` サブ `0000`）
    * `Manual/Apr/Core/Sequence/Judge.Md`（比較判定・条件分岐制御）
    * `Manual/Apr/Core/Sequence/Jump.Md` / `Manual/Apr/Core/Param/Exit.Md`（無条件ジャンプ・終了制御）
 3. **対象通信仕様（実機エンジン `TermAnalysis.MelcoMC` ランタイム引数規約）**
@@ -95,7 +95,7 @@
   * `PROTOCOL` (`List`, `"通信プロトコル"`, `""`, `"TCP"`)
 * **シーケンス手順**:
   1. ステップ 10: `Mc_Mode, "$NET_NO$", "$PC_NO$", "$FRAME_FMT$"`
-  2. ステップ 20: `Mc_Open, "$HOST_IP$", "$PORT_NO$"`
+  2. ステップ 20: `Mc_Open, "$HOST_IP$", "$PORT_NO$", "$PROTOCOL$"`
   3. ステップ 30: `Exit`
 
 ### ② 読み出し開始・初期確認：`COMMAND, "MC_READ_START", ON`

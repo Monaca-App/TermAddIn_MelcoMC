@@ -56,6 +56,7 @@ TermAddIn メイン画面の **[通信モード(M)]** で **MELSEC MC** を選�
 * **詳細マニュアル**: 各設定項目の詳細および TermEmulator 仮想機器連携手順は、 **[MelcoMC アドイン取扱説明書](./Manual/MelcoMC/MelcoMC取扱説明書.Md)** を参照してください。
 
 ---
+
 ## 🔌 提供コマンド一覧（全 9 コマンド）
 
 各コマンドの詳細な構文・パラメータ仕様・記述例は、以下の個別リファレンスをご参照ください。
@@ -119,7 +120,7 @@ TermAddIn メイン画面の **[通信モード(M)]** で **MELSEC MC** を選�
 1. **Microsoft Excel** および **Term** をすべて終了します。
 2. ダウンロードした **`TermAddIn_MelcoMC_Setup.zip`** を展開し、 **`TermAnalysis.MelcoMC/`** フォルダ内の **`setup.exe`** （または **`TermAnalysis.MelcoMC.Setup.msi`** ）を実行します。
    * ※ 管理者権限（UAC 承認）が必要です。
-   * ※ 拡張 DLL は共通インストール先（`C:\Program Files (x86)\Monaca_App_Store\Monaca Common\`）へ配置され、サンプル資材が `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\MelcoMC\` へ導入されます。
+   * ※ 拡張 DLL は共通インストール先（`C:\Program Files (x86)\Monaca_App_Store\Monaca Common\`）へ配置され、サンプル資材が `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\TermAddIn\PLC\MelcoMC\` へ導入されます。
 3. インストール完了後、Excel（または `Term.exe`）を起動し、メイン画面の **`[通信モード]`** メニューから **`MELSEC MC`** が選択できることを確認します。
 
 ### アンインストール手順
@@ -171,7 +172,7 @@ QnA 互換 3E バイナリフレームを用いた MELSEC データレジスタ�
 ```
 
 ### 同梱サンプル資材（マクロ・Excel ブック・TermEmulator プロファイル・AI自動生成プロンプト）
-QnA 互換 3E フレームの全 9 コマンドに対応した動作確認用マクロスクリプト（CSV）、実行用 Excel ブック（`.xlsx`）、`TermEmulator` 仮想 PLC プロファイル（`.temu.xml`）、および AI 自動生成プロンプトが **`Sample/MelcoMC/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\MelcoMC\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
+QnA 互換 3E フレームの全 9 コマンドに対応した動作確認用マクロスクリプト（CSV）、実行用 Excel ブック（`.xlsx`）、`TermEmulator` 仮想 PLC プロファイル（`.temu.xml`）、および AI 自動生成プロンプトが **`Sample/MelcoMC/`** に収録されています（インストール時には `C:\Program Files (x86)\Monaca_App_Store\Monaca Sample\TermAddIn\PLC\MelcoMC\` へ配置され、デスクトップの `Monaca\Sample` ショートカットから参照できます）。
 
 * **[`Sample/MelcoMC/MelcoMC.csv`](./Sample/MelcoMC/MelcoMC.csv)**: MELSEC MC プロトコル（3E フレーム）汎用マクロスクリプトサンプル
 * **[`Sample/MelcoMC/MelcoMC.xlsx`](./Sample/MelcoMC/MelcoMC.xlsx)**: MELSEC MC プロトコル 実行用 Excel サンプルブック（`Sheet1`＋`使い方`）
