@@ -45,17 +45,25 @@ COMMAND, "MC_NUM_READ", "RESULT_DATA"
 ,PARAM, ADDR_CTRL, Text, "復旧制御アドレス", "7FFF"
 ,PARAM, VAL_RECOVERY, Text, "復旧制御設定値", "0x0002"
 ,PARAM, OUT_RADIX, List, "出力基数", "DEC", "HEX"
+,PARAM, COUNT, List, "取得回数", "1", "5", "10", "20", "50", "100"
+,PARAM, INTERVAL, List, "サンプリング周期(ms)", "100", "50", "200", "500", "1000", "2000"
 ,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, RESULT_DATA, Range, "読出データ結果", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, 6, Param_Set, "MC_NUM_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #RETRY#, Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "$OUT_RADIX$"
 ,SEQUENCE, 20, Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #RETRY_FAIL#
 ,SEQUENCE, 30, Judge, NEQ, "$RAW_VAL$", "ERROR_INCOMPLETE", #RETRY_FAIL#
 ,SEQUENCE, 32, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
 ,SEQUENCE, 34, Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"
-,SEQUENCE, 36, Jump, #FINISH#
+,SEQUENCE, 36, Jump, #CHECK_COUNT#
 ,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, #CHECK_COUNT#, Param_Add, "MC_NUM_READ", "LOOP_CNT", "1"
+,SEQUENCE, 170, Judge, LT, $LOOP_CNT$, $COUNT$, #FINISH#
+,SEQUENCE, 180, Wait, $INTERVAL$
+,SEQUENCE, 190, Jump, #RETRY#
 ,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 40, Exit
 ,SEQUENCE, #RETRY_FAIL#, Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"
@@ -70,17 +78,25 @@ COMMAND, "MC_REG_READ", "RESULT_DATA"
 ,PARAM, POINTS, Text, "読出点数", "1"
 ,PARAM, ADDR_CTRL, Text, "復旧制御アドレス", "7FFF"
 ,PARAM, VAL_RECOVERY, Text, "復旧制御設定値", "0x0002"
+,PARAM, COUNT, List, "取得回数", "1", "5", "10", "20", "50", "100"
+,PARAM, INTERVAL, List, "サンプリング周期(ms)", "100", "50", "200", "500", "1000", "2000"
 ,PARAM, TIMESTAMP_EN, List, "タイムスタンプ付加", "false", "true"
 ,PARAM, RESULT_DATA, Range, "レジスタデータ", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
+,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
+,SEQUENCE, 6, Param_Set, "MC_REG_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #READ_START#, Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"
 ,SEQUENCE, 20, Judge, NEQ, "$RAW_VAL$", "ERROR_TIMEOUT", #ERR_RECOVERY#
 ,SEQUENCE, 30, Judge, NEQ, "$RAW_VAL$", "ERROR_INCOMPLETE", #ERR_RECOVERY#
 ,SEQUENCE, 32, Judge, EQU, "$TIMESTAMP_EN$", "true", #PARSE_NO_TS#
 ,SEQUENCE, 34, Set_Data, "RESULT_DATA", "[ %s %s ] R:%s", "%s, %s, %s"
-,SEQUENCE, 36, Jump, #FINISH#
+,SEQUENCE, 36, Jump, #CHECK_COUNT#
 ,SEQUENCE, #PARSE_NO_TS#, Set_Data, "RESULT_DATA", "R:%s", "%s"
+,SEQUENCE, #CHECK_COUNT#, Param_Add, "MC_REG_READ", "LOOP_CNT", "1"
+,SEQUENCE, 170, Judge, LT, $LOOP_CNT$, $COUNT$, #FINISH#
+,SEQUENCE, 180, Wait, $INTERVAL$
+,SEQUENCE, 190, Jump, #READ_START#
 ,SEQUENCE, #FINISH#, Time_Stamp, false
 ,SEQUENCE, 40, Exit
 ,SEQUENCE, #ERR_RECOVERY#, Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RECOVERY$"
