@@ -15,6 +15,7 @@ COMMAND, "MC_PORT_OPEN"
 ,PARAM, HOST_IP, List, "接続先IP", "", "127.0.0.1", "192.168.0.10", "192.168.1.10", "::1"
 ,PARAM, PORT_NO, List, "ポート番号", "", "5000", "5001", "5002"
 ,PARAM, PROTOCOL, List, "通信プロトコル", "", "TCP"
+
 ,SEQUENCE, 10, Mc_Mode, "$NET_NO$", "$PC_NO$", "$FRAME_FMT$"
 ,SEQUENCE, 20, Mc_Open, "$HOST_IP$", "$PORT_NO$"
 ,SEQUENCE, 30, Exit
@@ -29,6 +30,7 @@ COMMAND, "MC_READ_START", ON
 ,PARAM, POINTS, Text, "アクセス点数", "1"
 ,PARAM, VAL_INIT_CTRL, Text, "初期確認設定値", "0x0004"
 ,PARAM, STATUS, Work, "判定結果", ""
+
 ,SEQUENCE, 10, Mc_ReadWord, "$DEV_TYPE$$ADDR_STATUS$", "$POINTS$", "STATUS", "DEC"
 ,SEQUENCE, 20, Judge, EQU, "$STATUS$", "0", #ERR_EXIT#
 ,SEQUENCE, 30, Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_INIT_CTRL$"
@@ -51,6 +53,7 @@ COMMAND, "MC_NUM_READ", "RESULT_DATA"
 ,PARAM, RESULT_DATA, Range, "読出データ結果", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
 ,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
 ,SEQUENCE, 6, Param_Set, "MC_NUM_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #RETRY#, Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "$OUT_RADIX$"
@@ -84,6 +87,7 @@ COMMAND, "MC_REG_READ", "RESULT_DATA"
 ,PARAM, RESULT_DATA, Range, "レジスタデータ", ""
 ,PARAM, RAW_VAL, Work, "受信ワーク値", ""
 ,PARAM, LOOP_CNT, Work, "ループカウンタ", "0"
+
 ,SEQUENCE, 5, Time_Stamp, $TIMESTAMP_EN$
 ,SEQUENCE, 6, Param_Set, "MC_REG_READ", "0", "LOOP_CNT"
 ,SEQUENCE, #READ_START#, Mc_ReadWord, "$DEV_TYPE$$DEV_ADDR$", "$POINTS$", "RAW_VAL", "HEX"
@@ -114,6 +118,7 @@ COMMAND, "MC_READ_END", ON
 ,PARAM, VAL_RESET, Text, "復旧初期設定値", "0x0000"
 ,PARAM, STATUS, Work, "判定結果", ""
 ,PARAM, RETRY_CNT, Work, "ポーリング回数", "0"
+
 ,SEQUENCE, 5, Param_Set, "MC_READ_END", "0", "RETRY_CNT"
 ,SEQUENCE, 10, Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_FINISH_1$"
 ,SEQUENCE, #CHECK_LOOP#, Mc_ReadWord, "$DEV_TYPE$$ADDR_STATUS$", "$POINTS$", "STATUS", "DEC"
@@ -134,6 +139,7 @@ COMMAND, "MC_PORT_CLOSE"
 ,PARAM, DEV_TYPE, List, "デバイス種別", "ZR", "D", "W", "R", "TN", "CN"
 ,PARAM, ADDR_CTRL, Text, "制御コマンドアドレス", "7FFF"
 ,PARAM, VAL_RESET, Text, "復旧初期設定値", "0x0000"
+
 ,SEQUENCE, 10, Mc_WriteWord, "$DEV_TYPE$$ADDR_CTRL$", "$VAL_RESET$"
 ,SEQUENCE, 20, Mc_Close
 ,SEQUENCE, 30, Exit
